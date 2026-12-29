@@ -9,15 +9,14 @@ st.title("🤖 Jarves")
 st.caption("Converse com a inteligência artificial que eu criei!")
 
 chave = os.environ.get("GEMINI_API_KEY") or st.secrets.get("GEMINI_API_KEY")
-client = genai.Client(api_key=chave)
-
 regras = "Você é o Jarves, um assistente bem-humorado e especialista em tecnologia. Responda de forma curta."
 
 if "mensagens" not in st.session_state:
     st.session_state.mensagens = []
 
-if "chat" not in st.session_state:
-    st.session_state.chat = client.chats.create(
+if "client" not in st.session_state:
+    st.session_state.client = genai.Client(api_key=chave)
+    st.session_state.chat = st.session_state.client.chats.create(
         model="gemini-3.5-flash-lite",
         config=types.GenerateContentConfig(system_instruction=regras)
     )
@@ -46,3 +45,4 @@ if pergunta := st.chat_input("Digite sua mensagem para o Jarves..."):
                 break
         st.markdown(resposta_texto)
         st.session_state.mensagens.append({"role": "assistant", "content": resposta_texto})
+
